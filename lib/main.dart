@@ -21,6 +21,7 @@ class CloudFeedApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Cloud Feed',
         theme: AppTheme.lightTheme,
+        debugShowCheckedModeBanner: false,
         darkTheme: AppTheme.darkTheme,
         themeMode:
             ThemeMode.system, // Dynamically switches based on system settings

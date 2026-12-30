@@ -3,13 +3,13 @@ import 'package:shimmer/shimmer.dart';
 import 'glass_container.dart';
 
 class PostShimmer extends StatelessWidget {
-  const PostShimmer({Key? key}) : super(key: key);
+  const PostShimmer({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.white.withOpacity(0.4),
-      highlightColor: Colors.white.withOpacity(0.8),
+      baseColor: Colors.white.withValues(alpha: 0.4),
+      highlightColor: Colors.white.withValues(alpha: 0.8),
       child: ListView.builder(
         itemCount: 6,
         padding: const EdgeInsets.all(8),

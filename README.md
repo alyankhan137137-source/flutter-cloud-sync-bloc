@@ -1,47 +1,97 @@
 # Cloud Feed
 
-A professional Flutter application demonstrating Clean Architecture, State Management, and advanced UI features.
+[![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.12.2-02569B?logo=flutter)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-%E2%89%A53.0.0-0175C2?logo=dart)](https://dart.dev/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+A professional Flutter application demonstrating Clean Architecture, State Management (BLoC), Dependency Injection (GetIt), and advanced UI features.
 
 ## Overview
 
-Cloud Feed is a mock social/news feed application that retrieves real data from a public REST API (JSONPlaceholder). It displays the data in a beautiful, adaptive UI using modern Flutter capabilities.
+Cloud Feed is a production-ready mock social/news feed application that retrieves real data from a public REST API ([JSONPlaceholder](https://jsonplaceholder.typicode.com/)). It displays the data in a beautiful, adaptive UI using modern Flutter capabilities, highlighting best practices for scalable app development.
 
-### Key Features
-* **Offline Caching:** Uses `shared_preferences` to persist data locally, ensuring you can view your feed even when you don't have internet access.
-* **Search / Filtering:** Type in the Search bar to instantly filter the loaded posts.
-* **Post Sharing:** Share your favorite posts directly to other apps using `share_plus` and the native OS share sheet.
-* **Like / Bookmark:** Toggle the like button on posts (updates the local BLoC state without re-rendering the whole tree).
-* **Pull-to-Refresh & Pagination:** Smoothly refresh the feed and scroll down to seamlessly load more posts via the API.
-* **Dark / Light Mode:** Automatically adapts to the user's system preferences using a primary blue theme.
-* **Hero Animations:** Seamlessly transition between the list and detail pages with an animated profile avatar.
+## Screenshots
 
-## Architecture
+*(Placeholder for Screenshots. Add your images to an `assets/screenshots` folder and link them here.)*
 
-This application strictly adheres to Clean Architecture and uses `flutter_bloc` for state management, coupled with `get_it` for dependency injection.
+| Light Mode | Dark Mode | Detail View |
+| :---: | :---: | :---: |
+| <img src="https://via.placeholder.com/250x500.png?text=List+Light" alt="Light Mode" width="200"/> | <img src="https://via.placeholder.com/250x500.png?text=List+Dark" alt="Dark Mode" width="200"/> | <img src="https://via.placeholder.com/250x500.png?text=Detail+View" alt="Detail View" width="200"/> |
 
-### Layers
+## 🌟 Key Features
 
-1.  **Core:** Contains shared utilities like NetworkInfo (for online/offline detection), error definitions (Failures), and the AppTheme.
-2.  **Domain:** The business logic layer. Contains the `Post` entity and abstract definitions for Repositories.
-3.  **Data:** Implementations of Repositories and DataSources. Includes remote API calls (`dio`) and local caching (`shared_preferences`).
-4.  **Presentation (UI & State):** 
-    *   **State (`BLoC`):** Manages pagination, sorting, search queries, and local "like" interactions.
-    *   **UI (`Widgets`):** The visible components of the app. Includes modern `CustomScrollView` and `SliverAppBar` headers.
+*   **Offline Support:** Uses `shared_preferences` to persist data locally, ensuring content is available even without internet access.
+*   **State Management:** Robust state handling using `flutter_bloc` for predictable state transitions and separation of concerns.
+*   **Search & Filtering:** Real-time search capabilities to instantly filter loaded posts.
+*   **Native Sharing:** Share your favorite posts directly to other apps using `share_plus` and the native OS share sheet.
+*   **Interactive UI:** Toggle the like button on posts (updates the local BLoC state without re-rendering the entire widget tree).
+*   **Pagination:** Seamlessly load more posts via the API as the user scrolls down (infinite scrolling).
+*   **Pull-to-Refresh:** Smoothly refresh the feed to fetch the latest data.
+*   **Adaptive Theming:** Automatically adapts to the user's system preferences (Dark/Light mode).
+*   **Fluid Animations:** Hero animations for seamless transitions between list and detail pages.
 
-## Getting Started
+## 🏗️ Architecture
+
+This application strictly adheres to **Clean Architecture** principles to separate concerns, making the codebase testable, maintainable, and scalable.
+
+```text
+lib/
+├── core/                   # Shared utilities, network info, errors, theme
+├── data/                   # Data layer implementations
+│   ├── datasources/        # Remote (Dio) and Local (SharedPrefs) data sources
+│   ├── models/             # Data transfer objects (DTOs)
+│   └── repositories/       # Repository implementations
+├── domain/                 # Business logic layer (Framework independent)
+│   ├── entities/           # Core business objects
+│   └── repositories/       # Abstract repository interfaces
+├── presentation/           # UI and State layer
+│   ├── bloc/               # BLoC state management
+│   ├── pages/              # App screens
+│   └── widgets/            # Reusable UI components
+├── injection_container.dart# Dependency injection setup (GetIt)
+└── main.dart               # App entry point
+```
+
+## 🚀 Getting Started
 
 ### Requirements
-* Flutter SDK (`>=3.12.2`)
+*   Flutter SDK (`>=3.12.2`)
+*   Dart SDK (`>=3.0.0`)
 
 ### Installation & Running
-1. Clone this repository.
-2. Run `flutter pub get` to download the dependencies.
-3. Connect a physical device or start an emulator.
-4. Run `flutter run` to launch the application.
 
-## Testing
-Run the widget test suite using the standard flutter test command:
+1.  **Clone this repository**
+    ```bash
+    git clone https://github.com/yourusername/cloud_feed_app.git
+    cd cloud_feed_app
+    ```
+
+2.  **Install dependencies**
+    ```bash
+    flutter pub get
+    ```
+
+3.  **Run the app**
+    *   Connect a physical device or start an emulator/simulator.
+    *   Execute the run command:
+    ```bash
+    flutter run
+    ```
+
+## 🧪 Testing
+
+The project includes a suite of widget and unit tests to ensure reliability. 
+
+Run the test suite using the standard flutter test command:
 ```bash
 flutter test
 ```
 *(Note: To test shared preferences, `SharedPreferences.setMockInitialValues({})` is initialized during setup).*
+
+## 🤝 Contributing
+
+We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

@@ -33,31 +33,73 @@ class PostDetailPage extends StatelessWidget {
             );
 
             return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
               slivers: [
                 SliverAppBar(
-                  expandedHeight: 250.0,
+                  expandedHeight: 280.0,
                   pinned: true,
                   backgroundColor: Colors.transparent,
                   elevation: 0,
                   flexibleSpace: FlexibleSpaceBar(
                     title: const Text(
                       'Post Detail',
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                          )
+                        ],
+                      ),
                     ),
                     background: Stack(
                       fit: StackFit.expand,
                       children: [
                         GlassContainer(
                           borderRadius: BorderRadius.zero,
+                          blur: 15.0,
                           child: const SizedBox.expand(),
+                        ),
+                        // Add a subtle gradient overlay to ensure the back button and icons are always visible
+                        Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black38,
+                                Colors.transparent,
+                                Colors.black12,
+                              ],
+                            ),
+                          ),
                         ),
                         Center(
                           child: Hero(
                             tag: 'avatar_${currentPost.id}',
-                            child: CircleAvatar(
-                              radius: 60,
-                              backgroundImage: CachedNetworkImageProvider(
-                                'https://api.dicebear.com/7.x/avataaars/png?seed=${currentPost.userId}',
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 3,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.2),
+                                    blurRadius: 20,
+                                    spreadRadius: 5,
+                                  )
+                                ],
+                              ),
+                              child: CircleAvatar(
+                                radius: 65,
+                                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                                backgroundImage: CachedNetworkImageProvider(
+                                  'https://api.dicebear.com/7.x/avataaars/png?seed=${currentPost.userId}',
+                                ),
                               ),
                             ),
                           ),
@@ -67,7 +109,7 @@ class PostDetailPage extends StatelessWidget {
                   ),
                   actions: [
                     IconButton(
-                      icon: const Icon(Icons.share, color: Colors.white),
+                      icon: const Icon(Icons.share_rounded, color: Colors.white),
                       onPressed: () {
                         Share.share(
                           '${currentPost.title}\n\n${currentPost.body}',
@@ -95,7 +137,7 @@ class PostDetailPage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: GlassContainer(
-                      padding: const EdgeInsets.all(24.0),
+                      padding: const EdgeInsets.all(28.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -105,31 +147,61 @@ class PostDetailPage extends StatelessWidget {
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
+                                  height: 1.3,
                                 ),
                           ),
-                          const SizedBox(height: 16),
-                          const Divider(color: Colors.white30),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
+                          Container(
+                            height: 1,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.1),
+                                  Colors.white.withValues(alpha: 0.5),
+                                  Colors.white.withValues(alpha: 0.1),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
                           Text(
                             currentPost.body,
                             style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(height: 1.6, color: Colors.white70),
+                                ?.copyWith(
+                                  height: 1.8, 
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  fontSize: 16,
+                                ),
                           ),
-                          const SizedBox(height: 32),
+                          const SizedBox(height: 40),
                           Row(
                             children: [
-                              const Icon(Icons.person, color: Colors.white54),
-                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.person_outline, color: Colors.white70, size: 20),
+                              ),
+                              const SizedBox(width: 12),
                               Text(
-                                'Author ID: ${currentPost.userId}',
-                                style: const TextStyle(color: Colors.white54),
+                                'Author ${currentPost.userId}',
+                                style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w500),
                               ),
                               const Spacer(),
-                              const Icon(Icons.tag, color: Colors.white54),
-                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.tag, color: Colors.white70, size: 20),
+                              ),
+                              const SizedBox(width: 12),
                               Text(
-                                'Post ID: ${currentPost.id}',
-                                style: const TextStyle(color: Colors.white54),
+                                'Post ${currentPost.id}',
+                                style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w500),
                               ),
                             ],
                           ),
@@ -138,6 +210,10 @@ class PostDetailPage extends StatelessWidget {
                     ),
                   ),
                 ),
+                // Add some bottom padding so it doesn't hug the bottom edge
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: 40),
+                )
               ],
             );
           },

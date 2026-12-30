@@ -5,6 +5,7 @@ import '../bloc/post_bloc.dart';
 import '../bloc/post_event.dart';
 import '../bloc/post_state.dart';
 import '../widgets/post_shimmer.dart';
+import '../widgets/glass_container.dart';
 import 'post_detail_page.dart';
 
 class PostListPage extends StatefulWidget {
@@ -61,125 +62,187 @@ class _PostListPageState extends State<PostListPage> {
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: _isSearching
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search posts...',
-                  border: InputBorder.none,
-                ),
-                onChanged: (query) {
-                  context.read<PostBloc>().add(SearchPosts(query));
-                },
-              )
-            : const Text('Cloud Feed'),
-        actions: [
-          IconButton(
-            icon: Icon(_isSearching ? Icons.close : Icons.search),
-            onPressed: () {
-              setState(() {
-                if (_isSearching) {
-                  _isSearching = false;
-                  _searchController.clear();
-                  context.read<PostBloc>().add(const SearchPosts(''));
-                } else {
-                  _isSearching = true;
-                }
-              });
-            },
-          )
-        ],
-      ),
-      body: BlocConsumer<PostBloc, PostState>(
-        listener: (context, state) {
-          if (state.errorMessage.isNotEmpty && state.posts.isNotEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage)),
-            );
-          }
-        },
-        builder: (context, state) {
-          switch (state.status) {
-            case PostStatus.initial:
-            case PostStatus.loading:
-              if (state.posts.isEmpty) {
-                return const PostShimmer();
-              }
-              break;
-            case PostStatus.failure:
-              if (state.posts.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.wifi_off, size: 64, color: Colors.grey),
-                      const SizedBox(height: 16),
-                      Text(state.errorMessage, style: const TextStyle(fontSize: 16)),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: () {
-                          context.read<PostBloc>().add(RefreshPosts());
-                        },
-                        child: const Text('Retry'),
-                      ),
-                    ],
+        appBar: AppBar(
+          title: _isSearching
+              ? Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                );
-              }
-              break;
-            case PostStatus.success:
-              if (state.posts.isEmpty) {
-                return const Center(child: Text('No posts available'));
-              }
-              break;
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.read<PostBloc>().add(RefreshPosts());
-            },
-            child: ListView.builder(
-              controller: _scrollController,
-              itemCount: state.hasReachedMax
-                  ? state.displayPosts.length
-                  : state.displayPosts.length + 1,
-              itemBuilder: (context, index) {
-                if (index >= state.displayPosts.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Center(child: CircularProgressIndicator()),
+                  child: TextField(
+                    controller: _searchController,
+                    autofocus: true,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      hintText: 'Search posts...',
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    ),
+                    onChanged: (query) {
+                      context.read<PostBloc>().add(SearchPosts(query));
+                    },
+                  ),
+                )
+              : const Text('Cloud Feed'),
+          actions: [
+            IconButton(
+              icon: Icon(_isSearching ? Icons.close : Icons.search),
+              onPressed: () {
+                setState(() {
+                  if (_isSearching) {
+                    _isSearching = false;
+                    _searchController.clear();
+                    context.read<PostBloc>().add(const SearchPosts(''));
+                  } else {
+                    _isSearching = true;
+                  }
+                });
+              },
+            )
+          ],
+        ),
+        body: BlocConsumer<PostBloc, PostState>(
+          listener: (context, state) {
+            if (state.errorMessage.isNotEmpty && state.posts.isNotEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(state.errorMessage)),
+              );
+            }
+          },
+          builder: (context, state) {
+            switch (state.status) {
+              case PostStatus.initial:
+              case PostStatus.loading:
+                if (state.posts.isEmpty) {
+                  return const PostShimmer();
+                }
+                break;
+              case PostStatus.failure:
+                if (state.posts.isEmpty) {
+                  return Center(
+                    child: GlassContainer(
+                      padding: const EdgeInsets.all(32),
+                      margin: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.wifi_off_rounded, size: 64, color: Colors.white),
+                          const SizedBox(height: 24),
+                          Text(
+                            'Oops!',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            state.errorMessage,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 16, color: Colors.white70),
+                          ),
+                          const SizedBox(height: 24),
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              context.read<PostBloc>().add(RefreshPosts());
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Try Again'),
+                            style: ElevatedButton.styleFrom(
+                              foregroundColor: const Color(0xFF6A11CB),
+                              backgroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
                 }
-
-                final post = state.displayPosts[index];
-                return Card(
-                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BlocProvider.value(
-                            value: context.read<PostBloc>(),
-                            child: PostDetailPage(post: post),
+                break;
+              case PostStatus.success:
+                if (state.posts.isEmpty) {
+                  return Center(
+                    child: GlassContainer(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.inbox_rounded, size: 64, color: Colors.white.withValues(alpha: 0.8)),
+                          const SizedBox(height: 16),
+                          const Text(
+                            'No posts found',
+                            style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
                           ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                break;
+            }
+
+            return RefreshIndicator(
+              color: const Color(0xFF6A11CB),
+              backgroundColor: Colors.white,
+              onRefresh: () async {
+                context.read<PostBloc>().add(RefreshPosts());
+              },
+              child: ListView.builder(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.only(bottom: 24, top: 8),
+                itemCount: state.hasReachedMax
+                    ? state.displayPosts.length
+                    : state.displayPosts.length + 1,
+                itemBuilder: (context, index) {
+                  if (index >= state.displayPosts.length) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
-                      );
-                    },
-                    child: Padding(
+                      ),
+                    );
+                  }
+
+                  final post = state.displayPosts[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                    child: GlassContainer(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider.value(
+                              value: context.read<PostBloc>(),
+                              child: PostDetailPage(post: post),
+                            ),
+                          ),
+                        );
+                      },
                       padding: const EdgeInsets.all(16.0),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Hero(
                             tag: 'avatar_${post.id}',
-                            child: CircleAvatar(
-                              radius: 25,
-                              backgroundImage: CachedNetworkImageProvider(
-                                'https://api.dicebear.com/7.x/avataaars/png?seed=${post.userId}',
+                            child: Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 2),
+                              ),
+                              child: CircleAvatar(
+                                radius: 25,
+                                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                                backgroundImage: CachedNetworkImageProvider(
+                                  'https://api.dicebear.com/7.x/avataaars/png?seed=${post.userId}',
+                                ),
                               ),
                             ),
                           ),
@@ -192,6 +255,7 @@ class _PostListPageState extends State<PostListPage> {
                                   post.title,
                                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.bold,
+                                        color: Colors.white,
                                       ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -201,7 +265,9 @@ class _PostListPageState extends State<PostListPage> {
                                   post.body,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.bodyMedium,
+                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                        color: Colors.white.withValues(alpha: 0.9),
+                                      ),
                                 ),
                               ],
                             ),
@@ -209,7 +275,7 @@ class _PostListPageState extends State<PostListPage> {
                           IconButton(
                             icon: Icon(
                               post.isLiked ? Icons.favorite : Icons.favorite_border,
-                              color: post.isLiked ? Colors.red : null,
+                              color: post.isLiked ? Colors.redAccent : Colors.white,
                             ),
                             onPressed: () {
                               context.read<PostBloc>().add(ToggleLikePost(post.id));
@@ -218,16 +284,13 @@ class _PostListPageState extends State<PostListPage> {
                         ],
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          );
-        },
-      ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 }
-
-

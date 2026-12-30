@@ -27,7 +27,12 @@ class PostBloc extends Bloc<PostEvent, PostState> {
     result.fold(
       (failure) {
         if (state.status == PostStatus.initial) {
-          emit(state.copyWith(status: PostStatus.failure, errorMessage: failure.message));
+          emit(
+            state.copyWith(
+              status: PostStatus.failure,
+              errorMessage: failure.message,
+            ),
+          );
         } else {
           // If we already have items, we just show the error but keep the items
           emit(state.copyWith(errorMessage: failure.message));
@@ -38,44 +43,56 @@ class PostBloc extends Bloc<PostEvent, PostState> {
           emit(state.copyWith(hasReachedMax: true, status: PostStatus.success));
         } else {
           _currentPage++;
-          emit(state.copyWith(
-            status: PostStatus.success,
-            posts: List.of(state.posts)..addAll(posts),
-            hasReachedMax: false,
-          ));
+          emit(
+            state.copyWith(
+              status: PostStatus.success,
+              posts: List.of(state.posts)..addAll(posts),
+              hasReachedMax: false,
+            ),
+          );
         }
       },
     );
   }
 
-  Future<void> _onRefreshPosts(RefreshPosts event, Emitter<PostState> emit) async {
+  Future<void> _onRefreshPosts(
+    RefreshPosts event,
+    Emitter<PostState> emit,
+  ) async {
     _currentPage = 1;
     emit(const PostState(status: PostStatus.loading));
-    
+
     final result = await repository.getPosts(_currentPage, _limit);
-    
+
     result.fold(
       (failure) {
-        emit(state.copyWith(status: PostStatus.failure, errorMessage: failure.message));
+        emit(
+          state.copyWith(
+            status: PostStatus.failure,
+            errorMessage: failure.message,
+          ),
+        );
       },
       (posts) {
         _currentPage++;
-        emit(state.copyWith(
-          status: PostStatus.success,
-          posts: posts,
-          hasReachedMax: false,
-        ));
+        emit(
+          state.copyWith(
+            status: PostStatus.success,
+            posts: posts,
+            hasReachedMax: false,
+          ),
+        );
       },
     );
   }
 
   void _onToggleLikePost(ToggleLikePost event, Emitter<PostState> emit) {
     final updatedPosts = state.posts.map((post) {
-      return post.id == event.postId 
-          ? post.copyWith(isLiked: !post.isLiked) 
+      return post.id == event.postId
+          ? post.copyWith(isLiked: !post.isLiked)
           : post;
     }).toList();
-    
+
     emit(state.copyWith(posts: updatedPosts));
   }
 

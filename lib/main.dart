@@ -17,16 +17,13 @@ class CloudFeedApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) => di.sl<PostBloc>(),
-        ),
-      ],
+      providers: [BlocProvider(create: (_) => di.sl<PostBloc>())],
       child: MaterialApp(
         title: 'Cloud Feed',
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system, // Dynamically switches based on system settings
+        themeMode:
+            ThemeMode.system, // Dynamically switches based on system settings
         home: const PostListPage(),
       ),
     );

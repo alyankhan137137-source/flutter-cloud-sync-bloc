@@ -43,5 +43,11 @@ class PostState extends Equatable {
   }
 
   @override
-  List<Object> get props => [status, posts, hasReachedMax, errorMessage, searchQuery];
+  List<Object> get props => [
+    status,
+    posts,
+    hasReachedMax,
+    errorMessage,
+    searchQuery,
+  ];
 }

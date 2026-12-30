@@ -29,15 +29,13 @@ Future<void> init() async {
   sl.registerLazySingleton<PostRemoteDataSource>(
     () => PostRemoteDataSourceImpl(dio: sl()),
   );
-  
+
   sl.registerLazySingleton<PostLocalDataSource>(
     () => PostLocalDataSourceImpl(sharedPreferences: sl()),
   );
 
   // Core
-  sl.registerLazySingleton<NetworkInfo>(
-    () => NetworkInfoImpl(sl()),
-  );
+  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
 
   // External
   final sharedPreferences = await SharedPreferences.getInstance();

@@ -16,8 +16,9 @@ class PostLocalDataSourceImpl implements PostLocalDataSource {
 
   @override
   Future<void> cachePosts(List<PostModel> postsToCache) {
-    final List<Map<String, dynamic>> jsonList =
-        postsToCache.map((post) => post.toJson()).toList();
+    final List<Map<String, dynamic>> jsonList = postsToCache
+        .map((post) => post.toJson())
+        .toList();
     return sharedPreferences.setString(cachedPostsKey, json.encode(jsonList));
   }
 
@@ -27,7 +28,8 @@ class PostLocalDataSourceImpl implements PostLocalDataSource {
     if (jsonString != null) {
       final List<dynamic> jsonList = json.decode(jsonString);
       return Future.value(
-          jsonList.map((json) => PostModel.fromJson(json)).toList());
+        jsonList.map((json) => PostModel.fromJson(json)).toList(),
+      );
     } else {
       throw Exception('Cache Exception');
     }

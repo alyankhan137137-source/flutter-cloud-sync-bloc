@@ -15,10 +15,7 @@ class PostRemoteDataSourceImpl implements PostRemoteDataSource {
     try {
       final response = await dio.get(
         'https://jsonplaceholder.typicode.com/posts',
-        queryParameters: {
-          '_page': page,
-          '_limit': limit,
-        },
+        queryParameters: {'_page': page, '_limit': limit},
       );
 
       if (response.statusCode == 200) {
